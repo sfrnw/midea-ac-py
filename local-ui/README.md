@@ -15,26 +15,36 @@ to integer conversion are preserved.
 The optional dashboard feature here replaces a local numeric-only feature:
 
 - The current speed reads Auto using the climate entity's fan mode.
-- The Auto button sits at the upper right of the tile header and calls `climate.set_fan_mode` with `auto`.
-- The wide manual slider calls `number.set_value`, including 100%.
-- The control shows only the current value; dragging previews the selected percentage.
-- The 40px slider has no redundant visible labels; its accessible name is preserved.
-- Off and unavailable devices cannot receive commands from the feature.
+- The Auto toggle sits at the upper right of the tile header and uses the native
+  `ha-control-button`. When selected, it inherits the tile's HVAC mode color;
+  otherwise it is gray.
+- The original native `ha-control-slider` is used with the same numeric-input
+  feature styles. Its maximum is always 100, never the protocol sentinel 102.
+- Auto disables the slider. Toggling Auto off restores the last observed manual
+  speed (40% on a fresh page if none was observed).
+- Auto selection is enabled only in cooling and heating, and only if `auto`
+  appears in the device's fan modes. Other modes have not been verified for this
+  appliance and are deliberately not enabled for Auto selection.
+- In dry and automatic HVAC modes, manual fan control is also disabled. The user
+  confirmed that dry does not support selecting Auto. Fan-only permits manual
+  speed selection but Auto selection remains disabled pending verification.
 - No HVAC operation mode or target temperature is changed by these controls.
+- The hidden native numeric-input feature loads the module that defines the
+  native controls. The visible slider has explicit limits and guarded commands;
+  no synthetic Home Assistant entity state is used.
 
 ## Installation
 
 Apply `custom_components/midea_ac/number.py` to an existing Midea Smart AC
 installation and restart Home Assistant. For this optional dashboard feature,
 copy `midea-fan-speed-feature.js` to
-`/config/www/midea-fan-speed-feature-16cd6fc.js`, register it as a JavaScript
-module resource at `/local/midea-fan-speed-feature-16cd6fc.js`, and use:
+`/config/www/midea-fan-speed-feature-native-f9dc2e186f5f.js`, register it as a JavaScript
+module resource at `/local/midea-fan-speed-feature-native-f9dc2e186f5f.js`, and use:
 
 ```yaml
 type: custom:midea-fan-speed-feature
 entity: number.midea_ac_DEVICE_ID_fan_speed
 climate_entity: climate.midea_ac_DEVICE_ID
-label: Скорость вентилятора
 ```
 
 `climate_entity` is optional when both entities follow the integration's standard

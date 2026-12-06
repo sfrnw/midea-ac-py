@@ -12,74 +12,65 @@ class MideaFanSpeedFeature extends HTMLElement {
     const style = document.createElement("style");
     style.textContent = `
       :host { display: block; }
-      :host([hidden]) { display: none !important; }
-      .caption, .manual, .buttons { display: flex; align-items: center; gap: 8px; }
-      .caption { justify-content: flex-end; margin: 0 2px 5px;
+      .caption { display: flex; justify-content: flex-end; margin: 0 2px 5px;
         color: var(--secondary-text-color); font-size: var(--ha-font-size-s, 12px); }
-      .speed, output { font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .manual { font-size: 12px; color: var(--secondary-text-color); }
-      input {
-        -webkit-appearance: none; appearance: none; flex: 1; min-width: 40px;
-        width: 100%; height: 40px; margin: 0; border: 0; border-radius: 12px;
-        cursor: pointer; touch-action: pan-y;
+      .speed { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      ha-control-slider {
+        --control-slider-color: var(--feature-color, var(--tile-color));
+        --control-slider-background: var(--feature-color, var(--tile-color));
+        --control-slider-background-opacity: 0.2;
+        --control-slider-thickness: var(--feature-height, 40px);
+        --control-slider-border-radius: var(--feature-border-radius, var(--ha-border-radius-md));
       }
-      input::-webkit-slider-runnable-track { height: 40px; background: transparent; }
-      input::-moz-range-track { height: 40px; background: transparent; }
-      input::-webkit-slider-thumb {
-        -webkit-appearance: none; width: 4px; height: 24px; margin-top: 8px;
-        border: 0; border-radius: 2px; background: var(--primary-color);
+      ha-control-slider[disabled] {
+        --control-slider-color: var(--disabled-color);
+        --control-slider-background: var(--disabled-color);
       }
-      input::-moz-range-thumb {
-        width: 4px; height: 24px; border: 0; border-radius: 2px;
-        background: var(--primary-color);
+      .auto { width: 64px; height: var(--feature-height, 40px);
+        --control-button-border-radius: var(--ha-border-radius-md, 12px);
+        --control-button-background-color: var(--disabled-color);
+        --control-button-icon-color: var(--secondary-text-color);
+        --control-button-background-opacity: 0.2;
       }
-      input:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-      input:disabled { opacity: .5; cursor: default; }
-      button { min-height: 36px; border: 1px solid var(--divider-color);
-        border-radius: 12px; background: var(--card-background-color);
-        color: var(--primary-text-color); padding: 4px 16px; cursor: pointer; }
-      button[aria-pressed="true"] { color: var(--primary-color);
-        border-color: var(--primary-color); background: var(--secondary-background-color); }
-      button:disabled { opacity: .5; cursor: default; }
-      .buttons { margin-top: 6px; }
+      .auto[aria-pressed="true"] {
+        --control-button-background-color: var(--tile-color, var(--primary-color));
+        --control-button-icon-color: var(--tile-color, var(--primary-color));
+        --control-button-focus-color: var(--tile-color, var(--primary-color));
+        --ha-ripple-color: var(--tile-color, var(--primary-color));
+      }
     `;
     const caption = document.createElement("div");
     caption.className = "caption";
     this.speed = document.createElement("span");
     this.speed.className = "speed";
     caption.append(this.speed);
-    const manual = document.createElement("label");
-    manual.className = "manual";
-    this.slider = document.createElement("input");
-    this.slider.type = "range";
-    this.slider.min = "1";
-    this.slider.max = "100";
-    this.slider.step = "1";
-    this.slider.value = "50";
+    // Use the very same native control and styles as the original numeric-input feature.
+    this.slider = document.createElement("ha-control-slider");
+    this.slider.label = "Ручная скорость вентилятора";
+    this.slider.addEventListener("value-changed", (event) => {
+      event.stopPropagation();
+      void this.setSpeed(Number(event.detail.value));
+    });
+    // Load the native numeric-input module, which registers ha-control-slider/button.
+    this.nativeLoader = document.createElement("hui-card-feature");
+    this.nativeLoader.feature = { type: "numeric-input", style: "slider" };
+    this.nativeLoader.style.display = "none";
+    this.nativeLoader.inert = true;
+    this.nativeLoader.setAttribute("aria-hidden", "true");
     this.slider.setAttribute("aria-label", "Ручная скорость вентилятора");
-    manual.append(this.slider);
     const buttons = document.createElement("div");
     buttons.className = "buttons";
-    this.autoButton = document.createElement("button");
-    this.autoButton.type = "button";
+    this.autoButton = document.createElement("ha-control-button");
     this.autoButton.textContent = "Авто";
+    this.autoButton.className = "auto";
     buttons.append(this.autoButton);
     this.buttons = buttons;
     this.headerStyle = style.textContent;
-    this.slider.addEventListener("input", () => {
-      this.editing = true;
-      this.speed.textContent = `${this.slider.value}%`;
-      this.updateSliderFill();
-    });
-    this.slider.addEventListener("change", () => {
-      this.editing = false;
-      void this.setSpeed(Number(this.slider.value));
-    });
     this.autoButton.addEventListener("click", () => void this.setAuto());
     for (const event of ["click", "pointerdown", "keydown"]) {
       this.shadowRoot.addEventListener(event, (e) => e.stopPropagation());
     }
-    this.shadowRoot.append(style, caption, manual, buttons);
+    this.shadowRoot.append(style, caption, this.slider, buttons, this.nativeLoader);
   }
 
   connectedCallback() {
@@ -109,7 +100,7 @@ class MideaFanSpeedFeature extends HTMLElement {
         this.headerControl.addEventListener(event, (e) => e.stopPropagation());
       }
       Object.assign(this.headerControl.style, {
-        position: "absolute", top: "10px", right: "12px", zIndex: "3",
+        position: "absolute", top: "8px", right: "12px", zIndex: "3",
         pointerEvents: "auto",
       });
     }
@@ -129,6 +120,7 @@ class MideaFanSpeedFeature extends HTMLElement {
     }
     this.entity = config.entity;
     this.climateEntity = config.climate_entity || config.entity.replace(/^number\./, "climate.").replace(/_fan_speed$/, "");
+    this.nativeLoader.context = { entity_id: this.entity };
     this.updateSpeed();
   }
 
@@ -138,22 +130,28 @@ class MideaFanSpeedFeature extends HTMLElement {
   }
 
   set color(color) {
-    this.slider.style.accentColor = color;
+    this.nativeLoader.color = color;
   }
 
   async setAuto() {
+    if (!this.autoAllowed) return;
+    if (this.autoActive) {
+      await this.setSpeed(this.lastManualSpeed ?? 40, true);
+      return;
+    }
     await this.performAction("climate", "set_fan_mode", {
       entity_id: this.climateEntity, fan_mode: "auto",
     });
   }
 
-  async setSpeed(value) {
-    if (!Number.isFinite(value) || value < Number(this.slider.min) || value > 100) return;
+  async setSpeed(value, leaveAuto = false) {
+    if (!this.manualAllowed || (this.autoActive && !leaveAuto)
+      || !Number.isFinite(value) || value < this.minimumSpeed || value > 100) return;
     await this.performAction("number", "set_value", { entity_id: this.entity, value });
   }
 
   async performAction(domain, service, data) {
-    if (!this.homeAssistant || this.pending || this.slider.disabled) return;
+    if (!this.homeAssistant || this.pending || !this.deviceEnabled) return;
     this.pending = true;
     this.updateSpeed();
     try {
@@ -169,34 +167,37 @@ class MideaFanSpeedFeature extends HTMLElement {
     }
   }
 
-  updateSliderFill() {
-    const min = Number(this.slider.min);
-    const fill = Math.max(0, Math.min(100, (Number(this.slider.value) - min) / (100 - min) * 100));
-    this.slider.style.background = `linear-gradient(to right,
-      color-mix(in srgb, var(--primary-color) 35%, var(--card-background-color)) ${fill}%,
-      var(--secondary-background-color) ${fill}%)`;
-  }
-
   updateSpeed() {
-    const states = this.homeAssistant?.states;
-    const number = states?.[this.entity];
-    const climate = states?.[this.climateEntity];
-    const mode = climate?.attributes.fan_mode;
-    const auto = mode === "auto";
-    const value = Number(number?.state);
-    const manualSpeed = Number.isFinite(value) && value >= 1 && value <= 100;
-    const online = climate && !["unknown", "unavailable"].includes(climate.state);
-    const enabled = online && climate.state !== "off" && number && number.state !== "unavailable";
-    if (!this.editing) this.speed.textContent = !online ? "Недоступно" : climate.state === "off" ? "Выключен"
-      : auto ? "Авто" : manualSpeed ? `${value}%` : "Неизвестно";
-    this.slider.min = String(number?.attributes.min ?? 1);
-    this.slider.step = String(number?.attributes.step ?? 1);
-    if (!this.editing && manualSpeed && !auto) {
-      this.slider.value = String(value);
-    }
-    this.updateSliderFill();
-    this.slider.disabled = this.autoButton.disabled = !enabled || !!this.pending;
-    this.autoButton.setAttribute("aria-pressed", String(auto));
+    const hass = this.homeAssistant;
+    const number = hass?.states[this.entity];
+    const climate = hass?.states[this.climateEntity];
+    const mode = climate?.state;
+    const raw = Number(number?.state);
+    const validManual = Number.isFinite(raw) && raw >= 1 && raw <= 100;
+    if (validManual && climate?.attributes.fan_mode !== "auto") this.lastManualSpeed = raw;
+    this.minimumSpeed = Math.max(1, Number(number?.attributes.min) || 1);
+    this.deviceEnabled = !!climate && !["off", "unknown", "unavailable"].includes(mode)
+      && !!number && number.state !== "unavailable";
+    this.autoAllowed = this.deviceEnabled && ["cool", "heat"].includes(mode)
+      && !!climate.attributes.fan_modes?.includes("auto");
+    this.manualAllowed = this.deviceEnabled && !["dry", "auto"].includes(mode);
+    this.autoActive = climate?.attributes.fan_mode === "auto";
+    this.speed.textContent = !climate || ["unknown", "unavailable"].includes(mode) ? "Недоступно"
+      : mode === "off" ? "Выключен" : this.autoActive ? "Авто" : validManual ? `${raw}%` : "—";
+    const disabled = !this.manualAllowed || this.autoActive || !!this.pending;
+    this.slider.inert = disabled;
+    this.slider.disabled = disabled;
+    this.slider.setAttribute("aria-disabled", String(disabled));
+    this.slider.min = this.minimumSpeed;
+    this.slider.max = 100;
+    this.slider.step = Number(number?.attributes.step) || 1;
+    this.slider.value = validManual && !this.autoActive ? raw : this.lastManualSpeed;
+    this.slider.unit = "%";
+    this.slider.locale = hass?.locale;
+    if (hass) this.nativeLoader.hass = hass;
+    this.autoButton.disabled = !this.autoAllowed || !!this.pending;
+    this.autoButton.label = this.autoActive ? "Выключить автоматическую скорость" : "Включить автоматическую скорость";
+    this.autoButton.setAttribute("aria-pressed", String(this.autoActive));
     this.autoButton.hidden = !climate?.attributes.fan_modes?.includes("auto");
     this.mountHeaderControl();
   }
