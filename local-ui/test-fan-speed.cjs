@@ -29,7 +29,7 @@ const hass = {
 (async () => {
  feature.hass = hass;
  assert.equal(feature.speed.textContent, 'Авто');
- assert.equal(feature.maxButton.attributes['aria-pressed'], 'false');
+ assert.equal(feature.autoButton.attributes['aria-pressed'], 'true');
  hass.states[numberId].state = 'unknown';
  feature.hass = hass;
  assert.equal(feature.speed.textContent, 'Авто');
@@ -40,7 +40,7 @@ const hass = {
  hass.states[climateId].attributes.fan_mode = 'max';
  feature.hass = hass;
  assert.equal(feature.speed.textContent, '100%');
- assert.equal(feature.maxButton.attributes['aria-pressed'], 'true');
+ assert.equal(feature.autoButton.attributes['aria-pressed'], 'false');
  await feature.setAuto();
  assert.equal(JSON.stringify(calls.pop()), JSON.stringify(['climate', 'set_fan_mode', {entity_id: climateId, fan_mode:'auto'}]));
  await feature.setSpeed(30);

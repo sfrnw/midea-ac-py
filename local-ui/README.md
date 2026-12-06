@@ -15,9 +15,10 @@ to integer conversion are preserved.
 The optional dashboard feature here replaces a local numeric-only feature:
 
 - The current speed reads Auto using the climate entity's fan mode.
-- The Auto button calls `climate.set_fan_mode` with `auto`.
-- The 100% button and manual slider call `number.set_value`.
-- A slider selection is labelled separately from the reported current state.
+- The Auto button sits at the upper right of the tile header and calls `climate.set_fan_mode` with `auto`.
+- The wide manual slider calls `number.set_value`, including 100%.
+- The control shows only the current value; dragging previews the selected percentage.
+- The 40px slider has no redundant visible labels; its accessible name is preserved.
 - Off and unavailable devices cannot receive commands from the feature.
 - No HVAC operation mode or target temperature is changed by these controls.
 
