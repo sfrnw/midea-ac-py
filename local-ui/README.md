@@ -26,8 +26,9 @@ The optional dashboard feature here replaces a local numeric-only feature:
 
 Apply `custom_components/midea_ac/number.py` to an existing Midea Smart AC
 installation and restart Home Assistant. For this optional dashboard feature,
-copy `midea-fan-speed-feature.js` to `/config/www/`, register it as a JavaScript
-module resource at `/local/midea-fan-speed-feature.js?v=5-auto-manual`, and use:
+copy `midea-fan-speed-feature.js` to
+`/config/www/midea-fan-speed-feature-16cd6fc.js`, register it as a JavaScript
+module resource at `/local/midea-fan-speed-feature-16cd6fc.js`, and use:
 
 ```yaml
 type: custom:midea-fan-speed-feature
@@ -38,7 +39,10 @@ label: Скорость вентилятора
 
 `climate_entity` is optional when both entities follow the integration's standard
 naming convention. Existing feature configurations remain valid. Reload the
-browser after changing the resource URL.
+browser after changing the resource URL. Every UI update must use a new resource
+filename; replacing the content at a cached URL is insufficient in the mobile
+app. If editing the storage resource registry over SSH, restart Home Assistant
+to load the changed URL into its in-memory registry.
 
 Back up the original files and resource registry before deployment. An upstream
 integration update may overwrite the Python patch; check for upstream support
