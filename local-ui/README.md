@@ -23,6 +23,8 @@ The optional dashboard feature here replaces a local numeric-only feature:
   otherwise it is gray.
 - The original native `ha-control-slider` is used with the same numeric-input
   feature styles. Its maximum is always 100, never the protocol sentinel 102.
+- The slider is hidden while the AC is off or unavailable, and reappears when
+  the device is active. The header toggle is retained.
 - Auto disables the slider. Toggling Auto off restores the last observed manual
   speed (40% on a fresh page if none was observed).
 - Auto selection is enabled only in cooling and heating, and only if `auto`
@@ -41,8 +43,8 @@ The optional dashboard feature here replaces a local numeric-only feature:
 Apply `custom_components/midea_ac/number.py` to an existing Midea Smart AC
 installation and restart Home Assistant. For this optional dashboard feature,
 copy `midea-fan-speed-feature.js` to
-`/config/www/midea-fan-speed-feature-native-eeae188a8238.js`, register it as a JavaScript
-module resource at `/local/midea-fan-speed-feature-native-eeae188a8238.js`, and use:
+`/config/www/midea-fan-speed-feature-native-2d8b8eaad8cb.js`, register it as a JavaScript
+module resource at `/local/midea-fan-speed-feature-native-2d8b8eaad8cb.js`, and use:
 
 ```yaml
 type: custom:midea-fan-speed-feature

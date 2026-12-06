@@ -189,6 +189,8 @@ class MideaFanSpeedFeature extends HTMLElement {
     this.minimumSpeed = Math.max(1, Number(number?.attributes.min) || 1);
     this.deviceEnabled = !!climate && !["off", "unknown", "unavailable"].includes(mode)
       && !!number && number.state !== "unavailable";
+    this.hidden = !this.deviceEnabled;
+    this.style.display = this.deviceEnabled ? "block" : "none";
     this.autoAllowed = this.deviceEnabled && ["cool", "heat"].includes(mode)
       && !!climate.attributes.fan_modes?.includes("auto");
     this.manualAllowed = this.deviceEnabled && !["dry", "auto"].includes(mode);
