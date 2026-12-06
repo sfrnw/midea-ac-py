@@ -32,8 +32,9 @@ const number = hass.states[numberId];
 (async () => {
  feature.hass = hass;
  assert.equal(feature.slider.tagName, 'ha-control-slider');
+ assert.equal(feature.speed.slot, 'background');
  assert.equal(feature.autoButton.tagName, 'ha-control-button');
- assert.equal(feature.speed.textContent, 'Авто');
+ assert.equal(feature.speed.textContent, '');
  assert.equal(feature.autoButton.attributes['aria-pressed'], 'true');
  assert.equal(feature.slider.inert, true);
  assert.equal(feature.slider.max, 100);
@@ -44,7 +45,7 @@ const number = hass.states[numberId];
  assert.equal(calls.length, 0); // Auto locks the native slider's service path too.
  number.state = 'unknown';
  feature.hass = hass;
- assert.equal(feature.speed.textContent, 'Авто');
+ assert.equal(feature.speed.textContent, '');
  assert.equal(feature.autoButton.disabled, false);
  await feature.setAuto(); // Toggle to manual, initially using the low preset.
  assert.equal(calls.pop()[2].value, 40);
@@ -53,6 +54,10 @@ const number = hass.states[numberId];
  feature.hass = hass;
  assert.equal(feature.speed.textContent, '100%');
  assert.equal(feature.slider.inert, false);
+ feature.slider.listeners['slider-moved']({detail:{value:55}});
+ assert.equal(feature.speed.textContent, '55%');
+ feature.slider.listeners['slider-moved']({detail:{value:102}});
+ assert.equal(feature.speed.textContent, '100%');
  assert.equal(feature.autoButton.attributes['aria-pressed'], 'false');
  await feature.setAuto();
  assert.equal(JSON.stringify(calls.pop()), JSON.stringify(['climate', 'set_fan_mode', {entity_id: climateId, fan_mode:'auto'}]));

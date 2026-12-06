@@ -12,9 +12,13 @@ class MideaFanSpeedFeature extends HTMLElement {
     const style = document.createElement("style");
     style.textContent = `
       :host { display: block; }
-      .caption { display: flex; justify-content: flex-end; margin: 0 2px 5px;
-        color: var(--secondary-text-color); font-size: var(--ha-font-size-s, 12px); }
-      .speed { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .speed {
+        position: absolute; inset: 0; display: flex; align-items: center;
+        justify-content: center; pointer-events: none; z-index: 1;
+        color: var(--primary-text-color); font-size: var(--ha-font-size-s, 12px);
+        font-weight: var(--ha-font-weight-medium, 500);
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
       ha-control-slider {
         --control-slider-color: var(--feature-color, var(--tile-color));
         --control-slider-background: var(--feature-color, var(--tile-color));
@@ -39,14 +43,21 @@ class MideaFanSpeedFeature extends HTMLElement {
         --ha-ripple-color: var(--tile-color, var(--primary-color));
       }
     `;
-    const caption = document.createElement("div");
-    caption.className = "caption";
     this.speed = document.createElement("span");
     this.speed.className = "speed";
-    caption.append(this.speed);
+    this.speed.slot = "background";
+    this.speed.setAttribute("aria-hidden", "true");
     // Use the very same native control and styles as the original numeric-input feature.
     this.slider = document.createElement("ha-control-slider");
     this.slider.label = "Ручная скорость вентилятора";
+    this.slider.tooltipMode = "never";
+    this.slider.append(this.speed);
+    this.slider.addEventListener("slider-moved", (event) => {
+      const value = event.detail.value;
+      if (!this.slider.disabled && Number.isFinite(value)) {
+        this.speed.textContent = `${Math.max(this.minimumSpeed, Math.min(100, Math.round(value)))}%`;
+      }
+    });
     this.slider.addEventListener("value-changed", (event) => {
       event.stopPropagation();
       void this.setSpeed(Number(event.detail.value));
@@ -70,7 +81,7 @@ class MideaFanSpeedFeature extends HTMLElement {
     for (const event of ["click", "pointerdown", "keydown"]) {
       this.shadowRoot.addEventListener(event, (e) => e.stopPropagation());
     }
-    this.shadowRoot.append(style, caption, this.slider, buttons, this.nativeLoader);
+    this.shadowRoot.append(style, this.slider, buttons, this.nativeLoader);
   }
 
   connectedCallback() {
@@ -182,8 +193,7 @@ class MideaFanSpeedFeature extends HTMLElement {
       && !!climate.attributes.fan_modes?.includes("auto");
     this.manualAllowed = this.deviceEnabled && !["dry", "auto"].includes(mode);
     this.autoActive = climate?.attributes.fan_mode === "auto";
-    this.speed.textContent = !climate || ["unknown", "unavailable"].includes(mode) ? "Недоступно"
-      : mode === "off" ? "Выключен" : this.autoActive ? "Авто" : validManual ? `${raw}%` : "—";
+    this.speed.textContent = this.deviceEnabled && !this.autoActive && validManual ? `${raw}%` : "";
     const disabled = !this.manualAllowed || this.autoActive || !!this.pending;
     this.slider.inert = disabled;
     this.slider.disabled = disabled;

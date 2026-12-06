@@ -14,7 +14,10 @@ to integer conversion are preserved.
 
 The optional dashboard feature here replaces a local numeric-only feature:
 
-- The current speed reads Auto using the climate entity's fan mode.
+- Percentages appear inside the native slider, including drag previews. There
+  is no extra caption row, Auto caption, or floating percentage tooltip.
+  Auto is indicated only by the header toggle; no manual percentage is shown
+  inside the disabled slider while Auto is active.
 - The Auto toggle sits at the upper right of the tile header and uses the native
   `ha-control-button`. When selected, it inherits the tile's HVAC mode color;
   otherwise it is gray.
@@ -38,8 +41,8 @@ The optional dashboard feature here replaces a local numeric-only feature:
 Apply `custom_components/midea_ac/number.py` to an existing Midea Smart AC
 installation and restart Home Assistant. For this optional dashboard feature,
 copy `midea-fan-speed-feature.js` to
-`/config/www/midea-fan-speed-feature-native-f9dc2e186f5f.js`, register it as a JavaScript
-module resource at `/local/midea-fan-speed-feature-native-f9dc2e186f5f.js`, and use:
+`/config/www/midea-fan-speed-feature-native-eeae188a8238.js`, register it as a JavaScript
+module resource at `/local/midea-fan-speed-feature-native-eeae188a8238.js`, and use:
 
 ```yaml
 type: custom:midea-fan-speed-feature
